@@ -1,0 +1,26 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="a51">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="a52">
+    <h1 class="a53">Delete Movie</h1>
+    {% if movie.photo %}
+    <img class="a54"  src="{{movie.photo.url}}" width="100">
+    {% endif %}    
+    <p class="a55">Genre: {{movie.genre.name}}</p>
+    <p class="a56">Title: {{movie.title}}</p>
+    <form class="a57" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <button class="a58" type="submit">Delete</button>
+    </form>
+    <a class="a59" href="{% url 'movie_list' %}">Back</a>
+</body>
+</html>

@@ -1,0 +1,1261 @@
+/* ==========================================================================
+   «ПРЕМЬЕРА В КИНОЗАЛЕ» — стили кинотеатра
+   Только CSS, только классы a1…a59.
+
+   КАРТА КЛАССОВ
+   --- list_movie.html (афиша) ---
+   a1  — <html>: фон зала, свечение экрана, зерно плёнки, «затемнение» при входе
+   a2  — <body>: сетка постеров (5/4/3/2 колонки)
+   a3  — заголовок-афиша (неон) + подзаголовок + полоса киноплёнки
+   a4  — карточка фильма (постер 2:3)
+   a5  — изображение постера
+   a6  — заглушка «нет постера» (🎬 + золотая рамка)
+   a7  — название фильма (на градиенте постера)
+   a8  — год
+   a9  — длительность
+   a10 — рейтинг: круглый значок ★
+   a11 — цена: «билетик» с вырезами
+   a12 — статус проката (стеклянный бейдж)
+   a13 — кнопка «Изменить» (выезжает при hover)
+   a14 — <br> в карточке (скрыты)
+   a15 — кнопка «Удалить» (выезжает при hover)
+   a16 — пустой список
+   a17 — кнопка «Добавить фильм» (красный бархат, золотая обводка, блик)
+   --- list_create.html (создание) ---
+   a18 — <html>             a19 — <body> (колонка по центру)
+   a20 — заголовок формы    a21 — форма-«стекло» (grid 2 колонки)
+   a22 — select жанра       a23 — <option>
+   a24 — <br> (скрыт)       a25 — название   a26 — год   a27 — длительность
+   a28 — рейтинг            a29 — галочка «в прокате»     a30 — цена
+   a31 — поле файла         a32 — кнопка отправки         a33 — ссылка «Back»
+   --- list_update.html (редактирование) ---
+   a34 — <html>             a35 — <body>
+   a36 — заголовок формы    a37 — форма
+   a38 — select жанра       a39 — <option>
+   a40 — <br> (скрыты)      a41 — название   a42 — год   a43 — длительность
+   a44 — рейтинг            a45 — галочка    a46 — цена
+   a47 — превью постера     a48 — поле файла a49 — кнопка  a50 — «Back»
+   --- list_delete.html (удаление) ---
+   a51 — <html>             a52 — <body>: карточка удаления (+ ::before — предупреждение ⚠️)
+   a53 — заголовок-вопрос   a54 — постер с затемнением
+   a55 — жанр (бейдж)       a56 — название фильма
+   a57 — форма              a58 — «Удалить» (ярко-красная)
+   a59 — «Назад» (серая прозрачная)
+   ========================================================================== */
+
+:root {
+  /* палитра */
+  --bg: #0b0b10;
+  --bg-2: #111118;
+  --bg-3: #16161f;
+  --red: #b3122e;
+  --red-hi: #e01e45;
+  --red-deep: #6e0a1c;
+  --gold: #e3b04b;
+  --gold-hi: #f6d38a;
+  --gold-soft: rgba(227, 176, 75, .38);
+  --gold-faint: rgba(227, 176, 75, .14);
+  --white: #f5f5f7;
+  --gray: #9a9aa8;
+  --glass: rgba(17, 17, 25, .72);
+  --field: rgba(7, 7, 11, .72);
+  --line: rgba(255, 255, 255, .1);
+
+  /* шрифты */
+  --font-display: "Bebas Neue", "Oswald", Impact, sans-serif;
+  --font-text: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* тени и свечения */
+  --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .06);
+  --shadow-card-hover: 0 0 0 1px var(--gold-soft), 0 24px 50px -14px rgba(179, 18, 46, .8), 0 0 70px -12px rgba(224, 30, 69, .5);
+  --shadow-panel: 0 40px 90px -35px rgba(0, 0, 0, .95), 0 30px 80px -40px rgba(179, 18, 46, .95);
+  --glow-red: 0 0 0 4px rgba(179, 18, 46, .22), 0 0 26px rgba(224, 30, 69, .35);
+  --neon: 0 0 6px rgba(255, 255, 255, .35), 0 0 20px rgba(224, 30, 69, .95), 0 0 46px rgba(179, 18, 46, .75), 0 0 95px rgba(227, 176, 75, .35);
+  --neon-soft: 0 0 4px rgba(255, 255, 255, .3), 0 0 16px rgba(224, 30, 69, .8), 0 0 40px rgba(179, 18, 46, .55);
+
+  /* бархат кнопок */
+  --velvet: repeating-linear-gradient(90deg, rgba(0, 0, 0, .07) 0 2px, transparent 2px 5px),
+            radial-gradient(130% 150% at 50% 0%, #e3274d 0%, var(--red) 45%, var(--red-deep) 100%);
+
+  /* геометрия */
+  --radius: 14px;
+  --radius-lg: 24px;
+  --field-h: 50px;
+  --gutter: clamp(16px, 4vw, 48px);
+  --rating-size: 58px;
+
+  /* скорости */
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --t: .25s;
+  --t-slow: .6s;
+  --page-in: .8s;
+  --stagger: .06s;
+}
+
+/* ==========================================================================
+   АТМОСФЕРА ЗАЛА — общие для всех страниц <html>
+   ========================================================================== */
+.a1, .a18, .a34, .a51 {
+  min-height: 100%;
+  color-scheme: dark;
+  background:
+    radial-gradient(ellipse 75% 50% at 50% -12%, rgba(179, 18, 46, .6), transparent 70%),
+    radial-gradient(ellipse 40% 28% at 50% -6%, rgba(227, 176, 75, .14), transparent 70%),
+    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(110, 10, 28, .18), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
+  scrollbar-color: var(--red) var(--bg);
+  scrollbar-width: thin;
+}
+
+/* зерно плёнки */
+.a1::before, .a18::before, .a34::before, .a51::before {
+  content: "";
+  position: fixed;
+  inset: -24px;
+  z-index: 50;
+  pointer-events: none;
+  opacity: .09;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  animation: a-grain 1.2s steps(6) infinite;
+}
+
+/* «затемнение → проявление», как начало сеанса */
+.a1::after, .a18::after, .a34::after, .a51::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 30%, #050507, #000);
+  animation: a-curtain var(--page-in) var(--ease) both;
+}
+
+/* скроллбар */
+.a1::-webkit-scrollbar, .a18::-webkit-scrollbar, .a34::-webkit-scrollbar, .a51::-webkit-scrollbar { width: 10px; }
+.a1::-webkit-scrollbar-track, .a18::-webkit-scrollbar-track, .a34::-webkit-scrollbar-track, .a51::-webkit-scrollbar-track { background: var(--bg); }
+.a1::-webkit-scrollbar-thumb, .a18::-webkit-scrollbar-thumb, .a34::-webkit-scrollbar-thumb, .a51::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--red-hi), var(--red-deep));
+  border: 2px solid var(--bg);
+  border-radius: 10px;
+}
+
+/* выделение текста */
+.a1 ::selection, .a18 ::selection, .a34 ::selection, .a51 ::selection {
+  background: var(--red);
+  color: var(--white);
+}
+
+/* общий <body> */
+.a2, .a19, .a35, .a52 {
+  margin: 0;
+  min-height: 100vh;
+  box-sizing: border-box;
+  font-family: var(--font-text);
+  color: var(--white);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ==========================================================================
+   ГЛАВНАЯ — АФИША
+   ========================================================================== */
+.a2 {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-content: start;
+  gap: 30px 22px;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 var(--gutter) 90px;
+}
+
+/* заголовок-афиша */
+.a3 {
+  grid-column: 1 / -1;
+  order: -2;
+  margin: 0;
+  padding: clamp(56px, 9vw, 110px) 0 86px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(58px, 11vw, 168px);
+  line-height: .9;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #fff6f7;
+  text-shadow: var(--neon);
+  /* полоса киноплёнки под шапкой */
+  background:
+    linear-gradient(90deg, var(--bg) 0, transparent 9%, transparent 91%, var(--bg) 100%) left 0 bottom 0 / 100% 38px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, rgba(245, 245, 247, .2) 8px 18px, transparent 18px 28px) left 0 bottom 26px / 100% 7px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 8px, rgba(245, 245, 247, .2) 8px 18px, transparent 18px 28px) left 0 bottom 5px / 100% 7px no-repeat,
+    linear-gradient(var(--gold-soft), var(--gold-soft)) left 0 bottom 37px / 100% 1px no-repeat,
+    linear-gradient(var(--gold-soft), var(--gold-soft)) left 0 bottom 0 / 100% 1px no-repeat,
+    linear-gradient(#17171f, #0e0e14) left 0 bottom 0 / 100% 38px no-repeat;
+  animation: a-neon 2.2s .5s linear both, a-rise .9s .2s var(--ease) backwards;
+}
+.a3::before {
+  content: "★  Сейчас в кинотеатре  ★";
+  display: block;
+  margin-bottom: 18px;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .5em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 0 14px rgba(227, 176, 75, .55);
+}
+.a3::after {
+  content: "Премьеры · Хиты · Классика — на большом экране";
+  display: block;
+  margin-top: 20px;
+  font-family: var(--font-text);
+  font-size: clamp(12px, 1.3vw, 15px);
+  font-weight: 500;
+  letter-spacing: .3em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  color: var(--gray);
+  text-shadow: none;
+}
+
+/* кнопка «Добавить фильм» — красный бархат */
+.a17 {
+  grid-column: 1 / -1;
+  order: -1;
+  justify-self: center;
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: -6px 0 18px;
+  padding: 15px 38px 13px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  letter-spacing: .14em;
+  line-height: 1;
+  color: var(--white);
+  text-decoration: none;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: var(--velvet);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), inset 0 -10px 18px rgba(0, 0, 0, .35), 0 12px 30px -10px rgba(179, 18, 46, .85);
+  transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease), border-color var(--t) var(--ease);
+  animation: a-rise .8s .35s var(--ease) backwards;
+}
+.a17::before {
+  content: "+";
+  font-size: 28px;
+  line-height: .7;
+  color: var(--gold-hi);
+}
+.a17::after { /* пробегающий блик */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -70%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent);
+  transform: skewX(-20deg);
+  transition: left .75s var(--ease);
+}
+.a17:hover, .a17:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--gold-hi);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 4px rgba(227, 176, 75, .15), 0 0 34px rgba(224, 30, 69, .7), 0 18px 40px -12px rgba(179, 18, 46, .9);
+  outline: none;
+}
+.a17:hover::after, .a17:focus-visible::after { left: 135%; }
+.a17:active { transform: translateY(0) scale(.98); }
+
+/* пустой список */
+.a16 {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 70px 20px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 34px;
+  letter-spacing: .08em;
+  color: var(--gray);
+  border: 1px dashed var(--gold-soft);
+  border-radius: var(--radius-lg);
+  background: rgba(17, 17, 25, .5);
+}
+.a16::before {
+  content: "🎬";
+  display: block;
+  margin-bottom: 10px;
+  font-size: 52px;
+}
+
+/* ---------- карточка-постер ---------- */
+.a4 {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--bg-2);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease);
+  animation: a-card-in .7s var(--ease) backwards;
+  animation-delay: .25s;
+}
+/* тёмный градиент снизу и сверху постера */
+.a4::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgba(8, 8, 12, .98) 0%, rgba(8, 8, 12, .8) 24%, rgba(8, 8, 12, .15) 52%, transparent 66%),
+    linear-gradient(to bottom, rgba(0, 0, 0, .55), transparent 28%);
+}
+/* золотая кромка при наведении */
+.a4::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px rgba(227, 176, 75, 0);
+  transition: box-shadow var(--t) var(--ease);
+}
+.a4:hover, .a4:focus-within {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-card-hover);
+}
+.a4:hover::after, .a4:focus-within::after { box-shadow: inset 0 0 0 1px var(--gold-soft); }
+
+/* по очереди */
+.a4:nth-of-type(1)  { animation-delay: calc(.25s + var(--stagger) * 0); }
+.a4:nth-of-type(2)  { animation-delay: calc(.25s + var(--stagger) * 1); }
+.a4:nth-of-type(3)  { animation-delay: calc(.25s + var(--stagger) * 2); }
+.a4:nth-of-type(4)  { animation-delay: calc(.25s + var(--stagger) * 3); }
+.a4:nth-of-type(5)  { animation-delay: calc(.25s + var(--stagger) * 4); }
+.a4:nth-of-type(6)  { animation-delay: calc(.25s + var(--stagger) * 5); }
+.a4:nth-of-type(7)  { animation-delay: calc(.25s + var(--stagger) * 6); }
+.a4:nth-of-type(8)  { animation-delay: calc(.25s + var(--stagger) * 7); }
+.a4:nth-of-type(9)  { animation-delay: calc(.25s + var(--stagger) * 8); }
+.a4:nth-of-type(10) { animation-delay: calc(.25s + var(--stagger) * 9); }
+.a4:nth-of-type(11) { animation-delay: calc(.25s + var(--stagger) * 10); }
+.a4:nth-of-type(12) { animation-delay: calc(.25s + var(--stagger) * 11); }
+.a4:nth-of-type(13) { animation-delay: calc(.25s + var(--stagger) * 12); }
+.a4:nth-of-type(14) { animation-delay: calc(.25s + var(--stagger) * 13); }
+.a4:nth-of-type(15) { animation-delay: calc(.25s + var(--stagger) * 14); }
+.a4:nth-of-type(n+16) { animation-delay: calc(.25s + var(--stagger) * 15); }
+
+/* постер */
+.a5 {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--t-slow) var(--ease), filter var(--t-slow) var(--ease);
+}
+.a4:hover .a5, .a4:focus-within .a5 {
+  transform: scale(1.05);
+  filter: saturate(1.1) contrast(1.04);
+}
+
+/* заглушка без постера */
+.a6 {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-bottom: 30%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background:
+    radial-gradient(circle at 50% 35%, rgba(227, 176, 75, .08), transparent 55%),
+    radial-gradient(circle at 50% 35%, #1e1e29, #0d0d13 72%);
+  transition: transform var(--t-slow) var(--ease);
+}
+.a6::before {
+  content: "🎬";
+  font-size: 54px;
+  letter-spacing: 0;
+  filter: drop-shadow(0 6px 18px rgba(179, 18, 46, .6));
+}
+.a6::after { /* золотая рамка внутри */
+  content: "";
+  position: absolute;
+  inset: 10px;
+  border: 1px solid var(--gold-soft);
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 4px var(--bg-2), inset 0 0 0 5px var(--gold-faint);
+}
+.a4:hover .a6, .a4:focus-within .a6 { transform: scale(1.05); }
+
+/*
+   Подписи «Title: », «Year: », «Rating: »… — часть текста шаблона.
+   Моноширинный шрифт: каждый символ = 1ch, поэтому text-indent: -Nch
+   точно уводит подпись за левый край блока (overflow: hidden).
+*/
+
+/* название */
+.a7 {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 40px;
+  z-index: 2;
+  margin: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  text-indent: -7ch;               /* «Title: » */
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--white);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .9);
+  transition: transform var(--t) var(--ease);
+}
+
+/* год */
+.a8 {
+  position: absolute;
+  left: 16px;
+  bottom: 17px;
+  z-index: 2;
+  width: 6ch;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: -6ch;               /* «Year: » */
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--gold);
+  transition: transform var(--t) var(--ease);
+}
+.a8::after { content: " •"; color: var(--gray); }
+
+/* длительность */
+.a9 {
+  position: absolute;
+  left: calc(16px + 6.5ch);
+  right: 16px;
+  bottom: 17px;
+  z-index: 2;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: -10ch;              /* «Duration: » */
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--gray);
+  transition: transform var(--t) var(--ease);
+}
+.a9::after { content: " мин"; }
+
+.a4:hover .a7, .a4:hover .a8, .a4:hover .a9,
+.a4:focus-within .a7, .a4:focus-within .a8, .a4:focus-within .a9 {
+  transform: translateY(-50px);
+}
+
+/* рейтинг — круглый значок */
+.a10 {
+  --rs: var(--rating-size);
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  box-sizing: border-box;
+  width: var(--rs);
+  height: var(--rs);
+  margin: 0;
+  padding: calc(var(--rs) * .52) 0 0 calc((var(--rs) - 3px - 4ch) / 2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: -8ch;               /* «Rating: » */
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--white);
+  background: var(--bg-2);
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px rgba(11, 11, 16, .55), 0 0 18px rgba(227, 176, 75, .35), inset 0 0 12px rgba(227, 176, 75, .16);
+}
+.a10::before { /* звезда */
+  content: "★";
+  position: absolute;
+  top: calc(var(--rs) * .15);
+  left: 0;
+  right: 0;
+  text-align: center;
+  text-indent: 0;
+  font-size: 15px;
+  color: var(--gold);
+  text-shadow: 0 0 10px rgba(227, 176, 75, .8);
+}
+.a10::after { /* шторка для подписи */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: calc((var(--rs) - 3px - 4ch) / 2);
+  background: var(--bg-2);
+}
+
+/* цена — билетик с вырезами */
+.a11 {
+  position: absolute;
+  top: 14px;
+  left: 12px;
+  z-index: 3;
+  box-sizing: border-box;
+  height: 26px;
+  margin: 0;
+  padding: 0 12px 0 32px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: -7ch;               /* «Price: » */
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 26px;
+  color: #1c1306;
+  background: var(--gold);
+  border-radius: 4px;
+  -webkit-mask:
+    radial-gradient(circle 5px at 0 50%, transparent 96%, #000 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle 5px at 100% 50%, transparent 96%, #000 100%) right / 51% 100% no-repeat;
+          mask:
+    radial-gradient(circle 5px at 0 50%, transparent 96%, #000 100%) left / 51% 100% no-repeat,
+    radial-gradient(circle 5px at 100% 50%, transparent 96%, #000 100%) right / 51% 100% no-repeat;
+}
+.a11::before { /* корешок билета + перфорация */
+  content: "★";
+  color: #1c1306;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 26px;
+  text-indent: 0;
+  text-align: center;
+  font-size: 12px;
+  background: var(--gold);
+  border-right: 1.5px dashed rgba(28, 19, 6, .45);
+}
+
+/* статус проката */
+.a12 {
+  position: absolute;
+  top: 48px;
+  left: 12px;
+  z-index: 3;
+  max-width: calc(100% - var(--rating-size) - 36px);
+  margin: 0;
+  padding: 5px 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: rgba(11, 11, 16, .5);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px) saturate(1.4);
+          backdrop-filter: blur(8px) saturate(1.4);
+}
+
+/* кнопки «Изменить / Удалить» */
+.a13, .a15 {
+  position: absolute;
+  bottom: 12px;
+  z-index: 3;
+  box-sizing: border-box;
+  width: calc(50% - 16px);
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  letter-spacing: .12em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 10px;
+  opacity: 0;
+  transform: translateY(calc(100% + 16px));
+  transition: transform var(--t) var(--ease), opacity var(--t) var(--ease), background var(--t) var(--ease), color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+.a13 {
+  left: 12px;
+  color: var(--gold);
+  background: rgba(245, 245, 247, .08);
+  border: 1px solid var(--gold-soft);
+  -webkit-backdrop-filter: blur(8px);
+          backdrop-filter: blur(8px);
+}
+.a13::before { content: "✎"; font-size: 15px; }
+.a15 {
+  right: 12px;
+  color: var(--white);
+  background: var(--velvet);
+  border: 1px solid rgba(255, 255, 255, .14);
+  transition-delay: .04s;
+}
+.a15::before { content: "✕"; font-size: 13px; }
+.a4:hover .a13, .a4:hover .a15,
+.a4:focus-within .a13, .a4:focus-within .a15 {
+  opacity: 1;
+  transform: translateY(0);
+}
+.a13:hover, .a13:focus-visible {
+  color: #1c1306;
+  background: var(--gold);
+  box-shadow: 0 0 20px rgba(227, 176, 75, .5);
+  outline: none;
+}
+.a15:hover, .a15:focus-visible {
+  box-shadow: 0 0 22px rgba(224, 30, 69, .75);
+  border-color: var(--gold-soft);
+  outline: none;
+}
+
+.a14, .a24, .a40 { display: none; }
+
+/* ==========================================================================
+   ФОРМЫ — создание / редактирование
+   ========================================================================== */
+.a19, .a35 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(32px, 7vw, 80px) 16px 64px;
+}
+
+/* заголовок = верх стеклянной карточки + полоса плёнки */
+.a20, .a36 {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 620px;
+  margin: 0;
+  padding: 40px 40px 70px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(46px, 8vw, 72px);
+  line-height: .95;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #fff6f7;
+  text-shadow: var(--neon-soft);
+  border: 1px solid var(--gold-soft);
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(245, 245, 247, .2) 7px 15px, transparent 15px 23px) left 0 bottom 39px / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(245, 245, 247, .2) 7px 15px, transparent 15px 23px) left 0 bottom 20px / 100% 6px no-repeat,
+    linear-gradient(var(--gold-soft), var(--gold-soft)) left 0 bottom 49px / 100% 1px no-repeat,
+    linear-gradient(var(--gold-soft), var(--gold-soft)) left 0 bottom 16px / 100% 1px no-repeat,
+    linear-gradient(#17171f, #0e0e14) left 0 bottom 16px / 100% 34px no-repeat,
+    var(--glass);
+  -webkit-backdrop-filter: blur(18px);
+          backdrop-filter: blur(18px);
+  box-shadow: 0 -22px 60px -30px rgba(179, 18, 46, .85), inset 1px 0 0 rgba(179, 18, 46, .25), inset -1px 0 0 rgba(179, 18, 46, .25);
+  animation: a-rise .8s .2s var(--ease) backwards;
+}
+.a20::before, .a36::before {
+  display: block;
+  margin-bottom: 14px;
+  font-family: var(--font-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .45em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(227, 176, 75, .5);
+}
+.a20::before { content: "★  Новая премьера  ★"; }
+.a36::before { content: "★  Монтажная  ★"; }
+
+/* форма = низ стеклянной карточки */
+.a21, .a37 {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 620px;
+  margin: 0;
+  padding: 26px 40px 40px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px);
+          backdrop-filter: blur(18px);
+  border: 1px solid var(--gold-soft);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-panel), inset 1px 0 0 rgba(179, 18, 46, .25), inset -1px 0 0 rgba(179, 18, 46, .25), inset 0 -1px 0 rgba(224, 30, 69, .45);
+  animation: a-rise .8s .3s var(--ease) backwards;
+}
+
+/* подпись для галочки «в прокате» (строка 4 сетки) */
+.a21::before, .a37::before {
+  content: "В прокате — фильм сейчас идёт на экранах";
+  grid-row: 4;
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  height: var(--field-h);
+  display: flex;
+  align-items: center;
+  padding: 0 16px 0 58px;
+  font-size: 14px;
+  color: var(--gray);
+  background: rgba(179, 18, 46, .07);
+  border: 1px dashed var(--gold-soft);
+  border-radius: 12px;
+}
+
+/* раскладка полей: 2 колонки */
+.a22, .a38 { grid-row: 1; grid-column: 1; }
+.a25, .a41 { grid-row: 1; grid-column: 2; }
+.a26, .a42 { grid-row: 2; grid-column: 1; }
+.a27, .a43 { grid-row: 2; grid-column: 2; }
+.a28, .a44 { grid-row: 3; grid-column: 1; }
+.a30, .a46 { grid-row: 3; grid-column: 2; }
+.a29, .a45 { grid-row: 4; grid-column: 1 / -1; }
+.a47      { grid-row: 5; grid-column: 1 / -1; }
+.a31      { grid-row: 5; grid-column: 1 / -1; }
+.a48      { grid-row: 6; grid-column: 1 / -1; }
+.a32      { grid-row: 6; grid-column: 1 / -1; }
+.a49      { grid-row: 7; grid-column: 1 / -1; }
+
+/* поля и select — одинаковые */
+.a22, .a25, .a26, .a27, .a28, .a30,
+.a38, .a41, .a42, .a43, .a44, .a46 {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--field-h);
+  margin: 0;
+  padding: 0 16px;
+  font-family: var(--font-text);
+  font-size: 15px;
+  color: var(--white);
+  background-color: var(--field);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  outline: none;
+  transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease), background-color var(--t) var(--ease);
+}
+.a22::placeholder, .a25::placeholder, .a26::placeholder, .a27::placeholder, .a28::placeholder, .a30::placeholder,
+.a38::placeholder, .a41::placeholder, .a42::placeholder, .a43::placeholder, .a44::placeholder, .a46::placeholder {
+  color: var(--gray);
+  opacity: .8;
+}
+.a22:hover, .a25:hover, .a26:hover, .a27:hover, .a28:hover, .a30:hover,
+.a38:hover, .a41:hover, .a42:hover, .a43:hover, .a44:hover, .a46:hover {
+  border-color: var(--gold-soft);
+}
+.a22:focus, .a25:focus, .a26:focus, .a27:focus, .a28:focus, .a30:focus,
+.a38:focus, .a41:focus, .a42:focus, .a43:focus, .a44:focus, .a46:focus {
+  border-color: var(--red-hi);
+  background-color: rgba(14, 14, 20, .92);
+  box-shadow: var(--glow-red);
+}
+
+/* select: своя золотая стрелка */
+.a22, .a38 {
+  -webkit-appearance: none;
+     -moz-appearance: none;
+          appearance: none;
+  padding-right: 46px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23e3b04b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 18px center;
+  background-size: 13px 9px;
+}
+.a23, .a39 {
+  color: var(--white);
+  background: var(--bg-3);
+}
+
+/* галочка «в прокате» */
+.a29, .a45 {
+  justify-self: start;
+  align-self: center;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  margin: 0 0 0 18px;
+  accent-color: var(--red);
+  cursor: pointer;
+  transition: transform var(--t) var(--ease), filter var(--t) var(--ease);
+}
+.a29:hover, .a45:hover { transform: scale(1.08); }
+.a29:checked, .a45:checked { filter: drop-shadow(0 0 8px rgba(224, 30, 69, .8)); }
+.a29:focus-visible, .a45:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* поле файла */
+.a31, .a48 {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--field-h);
+  margin: 0;
+  padding: 6px;
+  font-family: var(--font-text);
+  font-size: 14px;
+  color: var(--gray);
+  background: var(--field);
+  border: 1px dashed var(--gold-soft);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: border-color var(--t) var(--ease), box-shadow var(--t) var(--ease);
+}
+.a31:hover, .a48:hover { border-color: var(--gold); }
+.a31:focus-visible, .a48:focus-visible { outline: none; border-color: var(--red-hi); box-shadow: var(--glow-red); }
+.a31::file-selector-button, .a48::file-selector-button {
+  height: 36px;
+  margin-right: 14px;
+  padding: 0 18px;
+  font-family: var(--font-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--velvet);
+  border: 1px solid var(--gold-soft);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: box-shadow var(--t) var(--ease), border-color var(--t) var(--ease);
+}
+.a31::file-selector-button:hover, .a48::file-selector-button:hover {
+  border-color: var(--gold);
+  box-shadow: 0 0 18px rgba(224, 30, 69, .6);
+}
+
+/* превью постера (update) */
+.a47 {
+  justify-self: center;
+  width: 120px;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border: 1px solid var(--gold-soft);
+  border-radius: 10px;
+  box-shadow: 0 22px 40px -14px #000, 0 0 34px -8px rgba(179, 18, 46, .65);
+  transition: transform var(--t) var(--ease);
+}
+.a47:hover { transform: rotate(-1.5deg) scale(1.04); }
+
+/* кнопка отправки */
+.a32, .a49 {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 58px;
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--velvet);
+  border: 1px solid rgba(227, 176, 75, .75);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), inset 0 -10px 20px rgba(0, 0, 0, .3), 0 14px 30px -14px rgba(179, 18, 46, .9);
+  cursor: pointer;
+  transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease), border-color var(--t) var(--ease);
+}
+.a32::after, .a49::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -60%;
+  width: 35%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent);
+  transform: skewX(-20deg);
+  transition: left .8s var(--ease);
+}
+.a32:hover, .a49:hover, .a32:focus-visible, .a49:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--gold-hi);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 0 0 4px rgba(227, 176, 75, .14), 0 0 38px rgba(224, 30, 69, .7);
+  outline: none;
+}
+.a32:hover::after, .a49:hover::after, .a32:focus-visible::after, .a49:focus-visible::after { left: 130%; }
+.a32:active, .a49:active { transform: scale(.99); }
+
+/* «Back» — серая ссылка со стрелкой */
+.a33, .a50 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 26px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .24em;
+  text-transform: uppercase;
+  color: var(--gray);
+  text-decoration: none;
+  border-radius: 6px;
+  transition: color var(--t) var(--ease);
+  animation: a-rise .8s .45s var(--ease) backwards;
+}
+.a33::before, .a50::before {
+  content: "←";
+  display: inline-block;
+  font-size: 16px;
+  letter-spacing: 0;
+  color: var(--gold);
+  transition: transform var(--t) var(--ease);
+}
+.a33:hover, .a50:hover, .a33:focus-visible, .a50:focus-visible { color: var(--white); outline: none; }
+.a33:hover::before, .a50:hover::before, .a33:focus-visible::before, .a50:focus-visible::before { transform: translateX(-5px); }
+
+/* ==========================================================================
+   УДАЛЕНИЕ
+   ========================================================================== */
+.a52 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 14px;
+  width: min(560px, 100% - 32px);
+  min-height: 0;
+  margin: clamp(32px, 8vh, 90px) auto 60px;
+  padding: 0 36px 36px;
+  overflow: hidden;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(18px);
+          backdrop-filter: blur(18px);
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel), 0 0 0 1px rgba(179, 18, 46, .15), 0 0 90px -30px rgba(224, 30, 69, .6);
+  animation: a-rise .8s .2s var(--ease) backwards;
+}
+/* предупреждение */
+.a52::before {
+  content: "⚠️   Это действие необратимо: фильм и его постер будут удалены навсегда.";
+  order: 5;
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  padding: 14px 18px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #ffd6dd;
+  background: linear-gradient(135deg, rgba(110, 10, 28, .6), rgba(55, 5, 14, .6));
+  border: 1px solid rgba(224, 30, 69, .45);
+  border-radius: 12px;
+  box-shadow: inset 0 0 26px rgba(179, 18, 46, .25);
+}
+
+/* вопрос */
+.a53 {
+  order: 1;
+  grid-column: 1 / -1;
+  margin: 0 -36px 10px;
+  padding: 38px 36px 76px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(44px, 9vw, 66px);
+  line-height: .95;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: #fff6f7;
+  text-shadow: var(--neon);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(245, 245, 247, .2) 7px 15px, transparent 15px 23px) left 0 bottom 23px / 100% 6px no-repeat,
+    repeating-linear-gradient(90deg, transparent 0 7px, rgba(245, 245, 247, .2) 7px 15px, transparent 15px 23px) left 0 bottom 4px / 100% 6px no-repeat,
+    linear-gradient(var(--gold-soft), var(--gold-soft)) left 0 bottom 33px / 100% 1px no-repeat,
+    linear-gradient(var(--gold-soft), var(--gold-soft)) left 0 bottom 0 / 100% 1px no-repeat,
+    linear-gradient(#17171f, #0e0e14) left 0 bottom 0 / 100% 34px no-repeat,
+    radial-gradient(ellipse 80% 90% at 50% 0%, rgba(179, 18, 46, .35), transparent 70%);
+}
+.a53::before {
+  content: "★  Снять с проката  ★";
+  display: block;
+  margin-bottom: 14px;
+  font-family: var(--font-text);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .45em;
+  text-transform: uppercase;
+  color: var(--gold);
+  text-shadow: 0 0 12px rgba(227, 176, 75, .5);
+}
+.a53::after {
+  content: "Вы действительно хотите удалить этот фильм?";
+  display: block;
+  margin-top: 16px;
+  font-family: var(--font-text);
+  font-size: clamp(15px, 2.4vw, 18px);
+  font-weight: 500;
+  letter-spacing: .01em;
+  line-height: 1.4;
+  color: var(--white);
+  text-shadow: none;
+}
+
+/* постер с затемнением */
+.a54 {
+  order: 2;
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: 170px;
+  height: auto;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border: 1px solid var(--gold-soft);
+  border-radius: 12px;
+  filter: brightness(.5) saturate(.55) contrast(1.08);
+  box-shadow: 0 26px 50px -18px #000, 0 0 40px -10px rgba(179, 18, 46, .7);
+  transition: filter var(--t-slow) var(--ease), transform var(--t-slow) var(--ease);
+}
+.a54:hover { filter: brightness(.75) saturate(.8); transform: scale(1.02); }
+
+/* жанр — стеклянный бейдж */
+.a55 {
+  order: 3;
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin: 6px 0 0;
+  padding: 6px 14px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(245, 245, 247, .07);
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 999px;
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+}
+
+/* название */
+.a56 {
+  order: 4;
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: clamp(28px, 5vw, 36px);
+  letter-spacing: .05em;
+  line-height: 1.05;
+  color: var(--white);
+  overflow-wrap: anywhere;
+}
+
+/* кнопки */
+.a57 {
+  order: 6;
+  grid-column: 1;
+  display: flex;
+  margin: 6px 0 0;
+}
+.a58, .a59 {
+  box-sizing: border-box;
+  width: 100%;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: .16em;
+  line-height: 1;
+  text-transform: uppercase;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: transform var(--t) var(--ease), box-shadow var(--t) var(--ease), background var(--t) var(--ease), color var(--t) var(--ease), border-color var(--t) var(--ease);
+}
+.a58 {
+  color: #fff;
+  background:
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 2px, transparent 2px 5px),
+    radial-gradient(130% 150% at 50% 0%, #ff3b62 0%, var(--red-hi) 40%, var(--red) 100%);
+  border: 1px solid rgba(255, 255, 255, .2);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), 0 12px 30px -10px rgba(224, 30, 69, .9);
+}
+.a58::before { content: "✕"; font-size: 16px; }
+.a58:hover, .a58:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 0 0 4px rgba(224, 30, 69, .2), 0 0 40px rgba(224, 30, 69, .8);
+  outline: none;
+}
+.a58:active { transform: scale(.98); }
+.a59 {
+  order: 6;
+  grid-column: 2;
+  margin-top: 6px;
+  color: var(--gray);
+  text-decoration: none;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+.a59::before { content: "←"; font-size: 18px; transition: transform var(--t) var(--ease); }
+.a59:hover, .a59:focus-visible {
+  color: var(--white);
+  background: rgba(255, 255, 255, .09);
+  border-color: rgba(255, 255, 255, .3);
+  outline: none;
+}
+.a59:hover::before, .a59:focus-visible::before { transform: translateX(-4px); }
+
+/* ==========================================================================
+   АНИМАЦИИ
+   ========================================================================== */
+@keyframes a-curtain {
+  0%   { opacity: 1; }
+  35%  { opacity: .85; }
+  100% { opacity: 0; }
+}
+@keyframes a-rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes a-card-in {
+  from { opacity: 0; transform: translateY(28px) scale(.95); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes a-neon { /* загорание неоновой вывески */
+  0%, 12%, 16%, 30%, 34%  { text-shadow: none; color: #6b5a5d; }
+  10%, 14%, 32%, 100%     { text-shadow: var(--neon); color: #fff6f7; }
+}
+@keyframes a-grain {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-8px, 6px); }
+  40%  { transform: translate(6px, -10px); }
+  60%  { transform: translate(-12px, -4px); }
+  80%  { transform: translate(10px, 8px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ==========================================================================
+   АДАПТИВ
+   ========================================================================== */
+@media (max-width: 1280px) {
+  .a2 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1024px) {
+  .a2 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 18px; }
+}
+@media (max-width: 720px) {
+  :root { --rating-size: 46px; }
+  .a2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; padding-bottom: 60px; }
+  .a3 { padding: 44px 0 70px; }
+  .a3::before { font-size: 10px; letter-spacing: .32em; margin-bottom: 12px; }
+  .a3::after { font-size: 11px; letter-spacing: .16em; margin-top: 14px; padding: 0 8px; }
+  .a17 { font-size: 21px; padding: 13px 28px 11px; }
+
+  .a7 { left: 12px; right: 12px; bottom: 34px; font-size: 13px; }
+  .a8, .a9 { bottom: 13px; font-size: 11px; }
+  .a8 { left: 12px; }
+  .a9 { left: calc(12px + 6.5ch); right: 12px; }
+  .a10 { top: 10px; right: 10px; font-size: 11px; }
+  .a10::before { font-size: 12px; }
+  .a11 { top: 10px; left: 10px; height: 22px; line-height: 22px; font-size: 11px; padding: 0 10px 0 28px; }
+  .a11::before { width: 22px; font-size: 10px; }
+  .a12 { top: 38px; left: 10px; font-size: 9px; padding: 4px 8px; max-width: calc(100% - 20px); }
+  .a13, .a15 { height: 34px; bottom: 10px; font-size: 16px; width: calc(50% - 13px); }
+  .a13 { left: 10px; }
+  .a15 { right: 10px; }
+  .a4:hover .a7, .a4:hover .a8, .a4:hover .a9,
+  .a4:focus-within .a7, .a4:focus-within .a8, .a4:focus-within .a9 { transform: translateY(-42px); }
+}
+@media (max-width: 600px) {
+  .a20, .a36 { padding: 30px 20px 64px; }
+  .a21, .a37 { grid-template-columns: minmax(0, 1fr); padding: 22px 20px 28px; gap: 14px; }
+  .a21::before, .a37::before { grid-row: 7; font-size: 13px; padding-left: 54px; }
+  .a22, .a25, .a26, .a27, .a28, .a30, .a29, .a31, .a32,
+  .a38, .a41, .a42, .a43, .a44, .a46, .a45, .a47, .a48, .a49 { grid-column: 1 / -1; }
+  .a22, .a38 { grid-row: 1; }
+  .a25, .a41 { grid-row: 2; }
+  .a26, .a42 { grid-row: 3; }
+  .a27, .a43 { grid-row: 4; }
+  .a28, .a44 { grid-row: 5; }
+  .a30, .a46 { grid-row: 6; }
+  .a29, .a45 { grid-row: 7; justify-self: start; }
+  .a31 { grid-row: 8; }
+  .a32 { grid-row: 9; }
+  .a47 { grid-row: 8; }
+  .a48 { grid-row: 9; }
+  .a49 { grid-row: 10; }
+
+  .a52 { padding: 0 20px 24px; }
+  .a53 { margin: 0 -20px 6px; padding: 30px 20px 70px; }
+}
+@media (max-width: 440px) {
+  .a52 { grid-template-columns: minmax(0, 1fr); }
+  .a57, .a59 { grid-column: 1; }
+  .a59 { order: 7; margin-top: 0; }
+}
+
+/* на тач-экранах нет hover — кнопки видны сразу */
+@media (hover: none) {
+  .a13, .a15 { opacity: 1; transform: none; }
+  .a7, .a8, .a9 { transform: translateY(-50px); }
+}
+@media (hover: none) and (max-width: 720px) {
+  .a7, .a8, .a9 { transform: translateY(-42px); }
+}
+
+/* уважение к prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .a1::before, .a1::after, .a18::before, .a18::after,
+  .a34::before, .a34::after, .a51::before, .a51::after { animation: none; }
+  .a1::after, .a18::after, .a34::after, .a51::after { display: none; }
+  .a1 *, .a1 *::before, .a1 *::after,
+  .a18 *, .a18 *::before, .a18 *::after,
+  .a34 *, .a34 *::before, .a34 *::after,
+  .a51 *, .a51 *::before, .a51 *::after {
+    animation: none !important;
+    transition-duration: .01ms !important;
+  }
+  .a4:hover, .a4:focus-within { transform: none; }
+}

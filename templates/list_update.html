@@ -1,0 +1,39 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="a34">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="a35">
+    <h1 class="a36">update Movie</h1>
+    <form class="a37" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <select class="a38" name="genre">
+            {% for i in genres %}
+            <option class="a39" value="{{i.pk}}" {% if i.pk == movies.genres_id %} selected {% endif %} >{{i.name}}</option>
+            {% endfor %}
+        </select><br class="a40">
+
+        <input class="a41" type="text" name="title" value="{{movie.title}}" placeholder="title....."  required><br class="a40">
+        <input class="a42" type="number" name="year" value="{{movie.year}}"  placeholder="Year....."   required ><br class="a40">
+        <input class="a43" type="number" name="duration" value="{{movie.duration}}" placeholder="Duration....."    required><br class="a40">
+        <input class="a44" type="number" name="rating" step="0.01" value="{{movie.rating}}" placeholder="Rating....."    required><br class="a40">
+        <input class="a45" type="checkbox" name="is_showing" {% if movie.is_showing %} checked {% endif %}> <br class="a40">     
+        <input class="a46" type="number" name="price" value="{{movie.price}}" placeholder="Price....."    required><br class="a40">
+
+        {% if movie.photo %}
+            <img class="a47" src="{{movie.photo.url}}" width="100"><br class="a40">
+        {% endif %}
+        <input class="a48" type="file" name="photo"><br class="a40">
+        <button class="a49" type="submit">update</button>
+    </form>
+    <a class="a50" href="{% url 'movie_list' %}">Back</a>
+    
+</body>
+</html>
